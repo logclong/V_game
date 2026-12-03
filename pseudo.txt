@@ -1,0 +1,40 @@
+Top
+    Controls //Ammon
+        Buttons
+            Debouncer
+            Reset
+            Newball/counter
+        Accelerometer/Potentiometer
+            Vector
+
+    Visualization
+        VGA
+            Balls 5
+                Drops straight down on button press
+                10x10
+                Physics
+
+            Bricks //Logan
+                15x7 red 1p outline white
+            Edges
+                Sides/Top
+                    Bounce
+                    Angle in = angle out
+                Bottom
+                    Disappear
+            Paddle //Ammon
+                Bounce Move
+                40x5 brown
+                Farther angle towards Edges
+                Or random angle on either side
+        
+        Sounds//Logan
+            PWM
+            Events
+                Paddle
+                Top/side
+                Bricks
+                Death
+
+
+Solid/vs not solid

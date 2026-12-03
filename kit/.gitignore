@@ -1,0 +1,17 @@
+build.log
+sim/out/
+toolchain_check/db/
+toolchain_check/incremental_db/
+toolchain_check/build.log
+toolchain_check/*.rpt
+toolchain_check/*.summary
+toolchain_check/*.smsg
+toolchain_check/*.done
+toolchain_check/*.sof
+toolchain_check/*.pof
+toolchain_check/*.jdi
+toolchain_check/*.pin
+toolchain_check/*.sld
+toolchain_check/*.qws
+__pycache__/
+toolchain_check/*.jditmp

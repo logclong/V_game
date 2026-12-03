@@ -1,0 +1,22 @@
+# Quartus build output (added by FinalProject-kit/setup_repo.py)
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+.qsys_edit/
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.pin
+*.sld
+*.qws
+*.qdf
+*.sof
+*.pof
+*.cdf
+*.bak
+transcript
+work/

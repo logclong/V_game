@@ -58,7 +58,9 @@ process(clk)
             -- y = 480
             if h_count >= 160 and v_count >= 45 then
                 -- visible area (Lab 7 flag case removed): game pixel colours go here
-                null;
+                red <= "1111";
+                green <= (others => '0');
+                blue <= (others => '0');
             else
                 red <= (others => '0');
                 green <= (others => '0');

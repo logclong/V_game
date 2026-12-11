@@ -27,9 +27,24 @@ signal green : std_logic_vector(3 downto 0) := (others => '0');
 signal blue : std_logic_vector(3 downto 0) := (others => '0');
 signal x : unsigned(12 downto 0) := (others => '0');
 signal y : unsigned(12 downto 0) := (others => '0');
+signal brick_px, mortar_px : std_logic;
 
 
 begin
+    brick_inst : entity work.brick
+        port map (
+            clk => clk,
+            reset => '0',
+            x => x(9 downto 0),
+            y => y(9 downto 0),
+            clear_en => '0',
+            clear_col => (others => '0'),
+            clear_row => (others => '0'),
+            brick_px => brick_px,
+            mortar_px => mortar_px
+        );
+
+
 
 process(clk)
     begin
@@ -58,16 +73,30 @@ process(clk)
             -- y = 480
             if h_count >= 160 and v_count >= 45 then
                 -- visible area (Lab 7 flag case removed): game pixel colours go here
-                red <= "1111";
-                green <= (others => '0');
-                blue <= (others => '0');
+                
+                
+                
+                --^Ball and Paddle Above this line;
+                if(brick_px = '1') then
+                    red <= "1111";
+                    green <= "0000";
+                    blue <= "0000";
+                elsif(mortar_px = '1') then-- white
+                    red <= "1111";
+                    green <= "1111";
+                    blue <= "1111";
+                else --black
+                    red <= "0000";
+                    green <= "0000";
+                    blue <= "0000";
+                end if;
             else
                 red <= (others => '0');
                 green <= (others => '0');
                 blue <= (others => '0');
             end if;
-            end if;
-            end process;
+        end if;
+    end process;
                         
     VGA_R <= red;
     VGA_G <= green;

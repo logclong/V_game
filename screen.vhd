@@ -76,5 +76,4 @@ process(clk)
     x <= h_count - 160;
     y <= v_count - 45;
 
-
 end architecture Behavioral;

@@ -101,6 +101,7 @@ architecture Behavioral of top is
         screen_inst : entity work.screen
             port map (
                 clk => clk,
+                reset => key(0),
                 VGA_HS => VGA_HS,
                 VGA_VS => VGA_VS,
                 VGA_R => VGA_R,

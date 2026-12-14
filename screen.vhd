@@ -10,6 +10,7 @@ entity screen is
 
     port (
         clk : in std_logic;
+        reset : in std_logic;
         VGA_HS : out std_logic;
         VGA_VS : out std_logic;
         VGA_R : out std_logic_vector(3 downto 0);
@@ -34,7 +35,7 @@ begin
     brick_inst : entity work.brick
         port map (
             clk => clk,
-            reset => '0',
+            reset => reset,
             x => x(9 downto 0),
             y => y(9 downto 0),
             clear_en => '0',

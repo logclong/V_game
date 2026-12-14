@@ -42,6 +42,14 @@ architecture Behavioral of brick is
 
     signal wall_size : std_logic;
 
+    signal alive_col : integer range 0 to 41; --Increased integer range for 41 columns
+    signal alive_row : integer range 0 to 29; --Increased integer range for 30 rows
+
+    --array declaration
+    type alive_array is array (29 downto 0) of std_logic_vector(40 downto 0);
+    signal alive : alive_array;
+    signal brick_alive : std_logic;
+
     begin
          --single brick generator
         brick_horizontal <= y(2 downto 0);
@@ -57,8 +65,28 @@ architecture Behavioral of brick is
         --wall size
         wall_size <= '1' when (y < 240) else '0'; --Wall size indicator
 
+        --alive brick array 30x41
+        --logic here
+        --addressing
+        alive_col <= x_shifted(9 downto 4);
+        alive_row <= y(7 downto 3);
+
+        --alive check
+        brick_alive <= alive(alive_row)(alive_col);
+
         --wall ouput
-        brick_px <= brick_temp and wall_size;
-        mortar_px <= mortar_temp and wall_size;
-    
+        brick_px <= brick_temp and wall_size and brick_alive;
+        mortar_px <= mortar_temp and wall_size and brick_alive;
+
+        --brick reset
+        process(clk)
+        begin
+            if rising_edge(clk) then
+                if reset = '0' then
+                    alive <= (others => (others => '1')); --All bricks alive
+                elsif clear_en = '1' then
+                    alive(alive_row)(alive_col) <= '0'; --Mark specific brick as dead
+                endif;
+            endif;
+       end process;
 end Behavioral;

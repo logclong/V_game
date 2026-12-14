@@ -79,7 +79,7 @@ architecture Behavioral of brick is
         brick_px <= brick_temp and wall_size and brick_alive;
         mortar_px <= mortar_temp and wall_size and brick_alive;
 
-        --brick reset
+        --brick reset FIX THIS SOON
         process(clk)
         begin
             if rising_edge(clk) then

@@ -49,8 +49,8 @@ entity top is
         GSENSOR_SCLK  : out   std_logic;
         GSENSOR_SDI   : inout std_logic;
         GSENSOR_SDO   : inout std_logic;
-        -- Arduino header (speaker)
-        ARDUINO_IO    : inout std_logic_vector(15 downto 0)
+        --(speaker)
+        speaker    : inout std_logic_vector(15 downto 0)
     );
 end entity top;
 
@@ -122,6 +122,13 @@ architecture Behavioral of top is
                 sclk => GSENSOR_SCLK,
                 sdi => GSENSOR_SDI
 
+            );
+
+        sound_inst : entity work.sound
+            port map (
+                clk => clk10,
+                reset => KEY(0),
+                audio_out => speaker(0)
             );
 
         screen_inst : entity work.screen

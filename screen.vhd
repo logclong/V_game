@@ -17,8 +17,8 @@ entity screen is
         VGA_VS : out std_logic;
         VGA_R : out std_logic_vector(3 downto 0);
         VGA_G : out std_logic_vector(3 downto 0);
-        VGA_B : out std_logic_vector(3 downto 0)
-        gpio : out std_logic;
+        VGA_B : out std_logic_vector(3 downto 0);
+        gpio : out std_logic
     );
 
 end entity screen;
@@ -84,9 +84,9 @@ begin
 
         sound_inst : entity work.sound
             port map (
-                clk => clk10,
-                reset => KEY(0),
-                audio_out => Arduino_IO(0),
+                clk => clk,
+                reset => reset,
+                audio_out => gpio,
                 paddle_hit => sound_paddle,
                 brick_hit => sound_brick,
                 dead => sound_lose_life,

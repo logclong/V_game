@@ -128,7 +128,7 @@ architecture Behavioral of top is
             port map (
                 clk => clk,
                 reset => key(0),
-                speaker => Arduino_IO(0),
+                gpio => Arduino_IO(0),
                 VGA_HS => VGA_HS,
                 VGA_VS => VGA_VS,
                 VGA_R => VGA_R,

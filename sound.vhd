@@ -24,10 +24,10 @@ end entity sound;
 
 architecture Behavioral of sound is
     signal audio_signal : std_logic := '0';
-    constant tone1_freq : integer := 10000000/(2*440); -- Frequency for tone 1 (A4)
-    constant tone2_freq : integer := 10000000/(2*880); -- Frequency for tone 2 (A5)
-    constant tone3_freq : integer := 10000000/(2*1760); -- Frequency for tone 3 (A6)
-    constant tone4_freq : integer := 10000000/(2*3520); -- Frequency for tone 4 (A7)
+    constant tone1_freq : integer := 25175000/(2*440); -- Clock for tone 1 (A4)
+    constant tone2_freq : integer := 25175000/(2*880); -- Clock for tone 2 (A5)
+    constant tone3_freq : integer := 25175000/(2*1760); -- Clock for tone 3 (A6)
+    constant tone4_freq : integer := 25175000/(2*3520); -- Clock for tone 4 (A7)
 
 begin
     process(clk, reset)
@@ -38,7 +38,7 @@ begin
             -- Generate a simple square wave for audio output
             audio_signal <= not audio_signal;
             if paddle_hit = '1' then
-                 -- Play tone 1 when paddle is hit
+                -- Play tone 1 when paddle is hit
              elsif brick_hit = '1' then
                  -- Play tone 2 when brick is hit
              elsif dead = '1' then

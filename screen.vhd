@@ -129,7 +129,11 @@ process(clk)
                     sound_brick <= '0';
                 end if;
 
-
+                if paddle_px = '1' and ball_px = '1' then
+                    sound_paddle <= '1';
+                else
+                    sound_paddle <= '0';
+                end if;
                 
                 if brick_px = '1' and ball_px = '1' then
                     ball_hits_brick <= '1';

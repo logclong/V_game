@@ -63,6 +63,8 @@ begin
             vertical_dir <= '1';
             lives <= "0011"; -- Reset lives to 3
             game_over <= '0';
+            sound_wall <= '0';
+            sound_lose_life <= '0';
          
         elsif rising_edge(frame_clk) then
             if reset_ball = '1' then
@@ -72,7 +74,7 @@ begin
                 vertical_dir <= '1';
                 fall_straight <= '1';
                 reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
-            
+                sound_lose_life <= '0'; -- Clear the lose life sound signal after resetting the ball position
             else
             
                 if ball_hits_paddle = '1' then
@@ -92,6 +94,8 @@ begin
                 elsif ball_x_pos >= 630 then 
                     horizontal_dir <= '0'; -- Change direction to left if ball hits right wall
                     sound_wall <= '1'; -- Trigger wall hit sound
+                else
+                    sound_wall <= '0'; -- No wall hit sound
                 end if;
                 
                 if fall_straight = '0' then
@@ -114,7 +118,7 @@ begin
                     else
                         reset_ball <= '1'; -- Ball has fallen below the paddle, reset ball position
                         lives <= lives - 1; -- Decrease lives by 1
-
+                        sound_lose_life <= '1'; -- Trigger lose life sound
                     end if;
                 end if;
             end if;

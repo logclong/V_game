@@ -11,6 +11,8 @@ entity screen is
     port (
         clk : in std_logic;
         reset : in std_logic;
+        accel : in std_logic_vector(15 downto 0);
+        frame_clk : in std_logic;
         VGA_HS : out std_logic;
         VGA_VS : out std_logic;
         VGA_R : out std_logic_vector(3 downto 0);
@@ -29,6 +31,10 @@ signal blue : std_logic_vector(3 downto 0) := (others => '0');
 signal x : unsigned(12 downto 0) := (others => '0');
 signal y : unsigned(12 downto 0) := (others => '0');
 signal brick_px, mortar_px : std_logic;
+signal paddle_px : std_logic;
+signal ball_px : std_logic;
+signal ball_hits_paddle : std_logic;
+signal ball_hits_brick : std_logic;
 
 
 begin
@@ -45,7 +51,29 @@ begin
             mortar_px => mortar_px
         );
 
+    paddle_inst : entity work.paddle
+        port map (
+            clk => clk,
+            reset => reset,
+            accel => accel,
+            frame_clk => frame_clk,
+            x => x(9 downto 0),
+            y => y(9 downto 0),
+            paddle_px => paddle_px
+        );
 
+    ball_inst : entity work.ball
+        port map (
+            clk => clk,
+            reset => reset,
+            accel => accel,
+            frame_clk => frame_clk,
+            x => x(9 downto 0),
+            y => y(9 downto 0),
+            ball_px => ball_px,
+            ball_hits_paddle => ball_hits_paddle,
+            ball_hits_brick => ball_hits_brick
+        );
 
 process(clk)
     begin
@@ -74,7 +102,14 @@ process(clk)
             -- y = 480
             if h_count >= 160 and v_count >= 45 then
                 -- visible area (Lab 7 flag case removed): game pixel colours go here
-                
+                if brick_px = '1' and ball_px = '1' then
+                    ball_hits_brick <= '1';
+                    ball_hits_paddle <= '0';
+                end if;
+                if paddle_px = '1' and ball_px = '1' then
+                    ball_hits_paddle <= '1';
+                    ball_hits_brick <= '0';
+                end if;
                 
                 
                 --^Ball and Paddle Above this line;
@@ -86,6 +121,14 @@ process(clk)
                     red <= "1111";
                     green <= "1111";
                     blue <= "1111";
+                elsif(paddle_px = '1') then --blue
+                    red <= "1000";
+                    green <= "0101";
+                    blue <= "0010";
+                elsif(ball_px = '1') then --yellow
+                    red <= "1111";
+                    green <= "1111";
+                    blue <= "0000";
                 else --black
                     red <= "0000";
                     green <= "0000";

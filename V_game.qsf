@@ -351,6 +351,9 @@ set_global_assignment -name VHDL_FILE control.vhd
 set_global_assignment -name VHDL_FILE segment.vhd
 set_global_assignment -name VHDL_FILE brick.vhd
 set_global_assignment -name VHDL_FILE spi_controller.vhd
+set_global_assignment -name VHDL_FILE frame_timer.vhd
+set_global_assignment -name VHDL_FILE paddle.vhd
+set_global_assignment -name VHDL_FILE ball.vhd
 set_global_assignment -name QIP_FILE pll_1.qip
 set_global_assignment -name QIP_FILE pll_10.qip
 set_global_assignment -name QIP_FILE adc_config/synthesis/unsaved.qip

@@ -87,7 +87,7 @@ architecture Behavioral of brick is
                     alive <= (others => (others => '1')); --All bricks alive
                 elsif clear_en = '1' then
                     alive(alive_row)(alive_col) <= '0'; --Mark specific brick as dead
-                endif;
-            endif;
+                end if;
+            end if;
        end process;
 end Behavioral;

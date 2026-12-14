@@ -65,6 +65,9 @@ architecture Behavioral of top is
     signal ready : std_logic;
     signal output_reading : std_logic_vector(11 downto 0);
     signal sample : std_logic;
+    signal done : std_logic;
+    signal accelerometer_data : std_logic_vector(15 downto 0);
+    signal frame_clk : std_logic;
 
     component unsaved is
         port (
@@ -98,6 +101,29 @@ architecture Behavioral of top is
                 c0 => clk
             );
 
+        frame_timer_inst : entity work.frame_timer
+            port map (
+                clk => clk10,
+                reset => KEY(0),
+                start => SW(0),
+                done => frame_clk
+            );
+
+        spi_controller_inst : entity work.spi_controller
+            port map (
+                clk => clk10,
+                reset => KEY(0),
+                start => frame_clk,
+                tx_data => "11110010",
+                sdo => GSENSOR_SDO,
+                rx_data => accelerometer_data,
+                done => done,
+                cs_n => GSENSOR_CS_N,
+                sclk => GSENSOR_SCLK,
+                sdi => GSENSOR_SDI
+
+            );
+
         screen_inst : entity work.screen
             port map (
                 clk => clk,
@@ -106,7 +132,9 @@ architecture Behavioral of top is
                 VGA_VS => VGA_VS,
                 VGA_R => VGA_R,
                 VGA_G => VGA_G,
-                VGA_B => VGA_B
+                VGA_B => VGA_B,
+                accel => accelerometer_data,
+                frame_clk => frame_clk
             );
 
         -- ===== from Lab 8 (top.vhd) =====
@@ -147,15 +175,17 @@ architecture Behavioral of top is
             );
 
         seg0 : entity work.segment
-            port map(iDigit => std_logic_vector(output_reading(3 downto 0)), oSegment => HEX0(6 downto 0));
+            port map(iDigit => std_logic_vector(accelerometer_data(3 downto 0)), oSegment => HEX0(6 downto 0));
         HEX0(7) <= '1'; -- turn off the decimal point for HEX0
         seg1 : entity work.segment
-            port map(iDigit => std_logic_vector(output_reading(7 downto 4)), oSegment => HEX1(6 downto 0));
+            port map(iDigit => std_logic_vector(accelerometer_data(7 downto 4)), oSegment => HEX1(6 downto 0));
         HEX1(7) <= '1'; -- turn off the decimal point for HEX1
         seg2 : entity work.segment
-            port map(iDigit => std_logic_vector(output_reading(11 downto 8)), oSegment => HEX2(6 downto 0));
+            port map(iDigit => std_logic_vector(accelerometer_data(11 downto 8)), oSegment => HEX2(6 downto 0));
         HEX2(7) <= '1'; -- turn off the decimal point for HEX2
-        HEX3 <= (others => '1');
+        seg3 : entity work.segment
+            port map(iDigit => std_logic_vector(accelerometer_data(15 downto 12)), oSegment => HEX3(6 downto 0));
+        HEX3(7) <= '1'; -- turn off the decimal point for HEX3
         HEX4 <= (others => '1');
         HEX5 <= (others => '1');
 

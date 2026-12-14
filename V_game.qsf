@@ -349,6 +349,7 @@ set_global_assignment -name VHDL_FILE top.vhd
 set_global_assignment -name VHDL_FILE screen.vhd
 set_global_assignment -name VHDL_FILE control.vhd
 set_global_assignment -name VHDL_FILE segment.vhd
+set_global_assignment -name VHDL_FILE brick.vhd
 set_global_assignment -name QIP_FILE pll_1.qip
 set_global_assignment -name QIP_FILE pll_10.qip
 set_global_assignment -name QIP_FILE adc_config/synthesis/unsaved.qip

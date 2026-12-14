@@ -42,8 +42,8 @@ architecture Behavioral of brick is
 
     signal wall_size : std_logic;
 
-    signal alive_col : integer range 0 to 41; --Increased integer range for 41 columns
-    signal alive_row : integer range 0 to 29; --Increased integer range for 30 rows
+    signal alive_col : integer range 0 to 63; --Increased integer range for 41 columns bits 63
+    signal alive_row : integer range 0 to 31; --Increased integer range for 30 rows bits 31
 
     --array declaration
     type alive_array is array (29 downto 0) of std_logic_vector(40 downto 0);
@@ -68,11 +68,12 @@ architecture Behavioral of brick is
         --alive brick array 30x41
         --logic here
         --addressing
-        alive_col <= x_shifted(9 downto 4);
-        alive_row <= y(7 downto 3);
+        alive_col <= to_integer(x_shifted(9 downto 4));
+        alive_row <= to_integer(y(7 downto 3));
 
         --alive check
-        brick_alive <= alive(alive_row)(alive_col);
+        brick_alive <= alive(alive_row)(alive_col)
+            when wall_size = '1' and alive(alive_row)(alive_col) = '1' else '0'; --Check if brick is alive and within wall size
 
         --wall ouput
         brick_px <= brick_temp and wall_size and brick_alive;

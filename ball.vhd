@@ -39,6 +39,8 @@ architecture Behavioral of ball is
     signal lives : unsigned(3 downto 0) := "0011"; -- 3 lives
 
     signal rand : std_logic_vector(15 downto 0);
+    signal rand_right : unsigned(10 downto 0);
+    signal rand_left : unsigned(10 downto 0);
 
 begin
 
@@ -65,7 +67,7 @@ begin
                 ball_y_pos <= "000011110000";
                 horizontal_dir <= '1';
                 vertical_dir <= '1';
-                fall_staight <= '1';
+                fall_straight <= '1';
                 reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
             
             else
@@ -118,8 +120,8 @@ begin
     ball_up_speed <= to_unsigned(2, 11);
     ball_down_speed <= to_unsigned(2, 11);
 
-    rand_right <= to_unsigned(to_integer(rand(2 downto 0)), 11); -- Randomize speed on paddle hit
-    rand_left <= to_unsigned(to_integer(rand(5 downto 3)), 11);
+    rand_right <= to_unsigned(to_integer(unsigned(rand(2 downto 0))), 11); -- Randomize speed on paddle hit
+    rand_left <= to_unsigned(to_integer(unsigned(rand(5 downto 3))), 11);
 
     ball_px <= '1' when (x >= ball_x_pos and x < ball_x_pos + 10 and y >= ball_y_pos and y < ball_y_pos + 10) else '0';
 

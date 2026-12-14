@@ -14,7 +14,11 @@ entity sound is
     port (
         clk : in std_logic;
         reset : in std_logic;
-        audio_out : out std_logic
+        audio_out : out std_logic;
+        paddle_hit : in std_logic;
+        brick_hit : in std_logic;
+        dead : in std_logic;
+        wall_hit : in std_logic
     );
 end entity sound;
 
@@ -30,10 +34,19 @@ begin
     process(clk, reset)
     begin
         if reset = '0' then
-            audio_signal <= (others => '0');
+            audio_signal <= '0';
         elsif rising_edge(clk) then
             -- Generate a simple square wave for audio output
             audio_signal <= not audio_signal;
+            if paddle_hit = '1' then
+                tone <= '1'; -- Play tone 1 when paddle is hit
+             elsif brick_hit = '1' then
+                tone <= '0'; -- Play tone 2 when brick is hit
+             elsif dead = '1' then
+                tone <= '1'; -- Play tone 3 when player is dead
+            elsif wall_hit = '1' then
+                tone <= '0'; -- Play tone 4 when wall is hit
+             end if;
         end if;
     end process;
 

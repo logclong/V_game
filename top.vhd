@@ -50,7 +50,7 @@ entity top is
         GSENSOR_SDI   : inout std_logic;
         GSENSOR_SDO   : inout std_logic;
         --(speaker)
-        speaker    : inout std_logic_vector(15 downto 0)
+        Arduino_IO    : inout std_logic_vector(15 downto 0)
     );
 end entity top;
 

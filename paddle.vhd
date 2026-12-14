@@ -19,7 +19,7 @@ architecture Behavioral of paddle is
     signal paddle_vertical : unsigned(5 downto 0);
     signal paddle_horizontal : unsigned(40 downto 0);
 
-    signal paddle_x_pos : unsigned(10 downto 0) := (others => '0');
+    signal paddle_x_pos : unsigned(10 downto 0) := "00100111011";
     signal paddle_y_pos : unsigned(11 downto 0) := "000111010000";
 
     signal paddle_right_speed : unsigned(10 downto 0);

@@ -12,7 +12,8 @@ entity ball is
         x, y : in unsigned(9 downto 0);
         ball_hits_paddle : in std_logic;
         ball_hits_brick : in std_logic;
-        ball_px : out std_logic
+        ball_px : out std_logic;
+        game_over : out std_logic
     );
 end entity ball;
 
@@ -32,39 +33,81 @@ architecture Behavioral of ball is
 
     signal horizontal_dir : std_logic := '1'; -- 1 for right, 0 for left
     signal vertical_dir : std_logic := '1'; -- 1 for down, 0
+    signal fall_straight : std_logic := '1'; -- 1 for straight down, 0 for diagonal
+
+    signal reset_ball : std_logic := '0';
+    signal lives : unsigned(3 downto 0) := "0011"; -- 3 lives
+
+    signal rand : std_logic_vector(15 downto 0);
 
 begin
+
+    random_gen_inst : entity work.random_gen
+        port map (
+            clk => clk,
+            reset => reset,
+            rand_out => rand
+        );
     process(frame_clk, reset)
     begin
-        
 
         if reset = '0' then
             ball_x_pos <= "00100111011";
             ball_y_pos <= "000011110000";
+            horizontal_dir <= '1';
+            vertical_dir <= '1';
+            lives <= "0011"; -- Reset lives to 3
+            game_over <= '0';
          
         elsif rising_edge(frame_clk) then
-            if ball_hits_paddle = '1' then
-                vertical_dir <= '1'; -- Reverse vertical direction on paddle hit
-            end if;
-            if ball_hits_brick = '1' then
-                vertical_dir <= '0'; -- Reverse vertical direction on brick hit
-            end if;
-            --ball_horizontal <= y(2 downto 0);
-            if ball_x_pos = 0 then
-                horizontal_dir <= '1'; -- Change direction to right if ball hits left wall
-            elsif ball_x_pos >= 560 then
-                horizontal_dir <= '0'; -- Change direction to left if ball hits right wall
-            end if;
-            if horizontal_dir = '1' and ball_x_pos + ball_left_speed < 560 then
-                ball_x_pos <= ball_x_pos + ball_left_speed; -- Move left based on accelerometer input
-            elsif horizontal_dir = '0' and ball_x_pos > ball_right_speed then
-                ball_x_pos <= ball_x_pos - ball_right_speed; -- Move right based on accelerometer input
-            end if;
+            if reset_ball = '1' then
+                ball_x_pos <= "00100111011";
+                ball_y_pos <= "000011110000";
+                horizontal_dir <= '1';
+                vertical_dir <= '1';
+                fall_staight <= '1';
+                reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
+            
+            else
+            
+                if ball_hits_paddle = '1' then
+                    ball_right_speed <= rand_right; -- Randomize speed on paddle hit
+                    ball_left_speed <= rand_left; -- Randomize speed on paddle hit
+                    fall_straight <= '0';
+                    vertical_dir <= '1'; -- Reverse vertical direction on paddle hit
+                end if;
+                if ball_hits_brick = '1' then
+                    vertical_dir <= '0'; -- Reverse vertical direction on brick hit
+                end if;
+                --ball_horizontal <= y(2 downto 0);
+                if ball_x_pos < 10 then
+                    horizontal_dir <= '1'; -- Change direction to right if ball hits left wall
+                elsif ball_x_pos >= 630 then
+                    horizontal_dir <= '0'; -- Change direction to left if ball hits right wall
+                end if;
+                
+                if fall_straight = '0' then
+                    if horizontal_dir = '1' and ball_x_pos + ball_right_speed < 640 then
+                        ball_x_pos <= ball_x_pos + ball_right_speed; -- Move left based on accelerometer input
+                    elsif horizontal_dir = '0' and ball_x_pos > ball_left_speed then
+                        ball_x_pos <= ball_x_pos - ball_left_speed; -- Move right based on accelerometer input
+                    end if;
+                end if;
 
-            if vertical_dir = '0' and ball_y_pos + ball_down_speed < 480 then
-                ball_y_pos <= ball_y_pos + ball_down_speed; -- Move down based on accelerometer input
-            elsif vertical_dir = '1' and ball_y_pos > ball_up_speed then
-                ball_y_pos <= ball_y_pos - ball_up_speed; -- Move up based on accelerometer input
+                if vertical_dir = '0' and ball_y_pos + ball_down_speed < 480 then
+                    ball_y_pos <= ball_y_pos + ball_down_speed; -- Move down based on accelerometer input
+                elsif vertical_dir = '1' and ball_y_pos > ball_up_speed then
+                    ball_y_pos <= ball_y_pos - ball_up_speed; -- Move up based on accelerometer input
+                end if;
+
+                if ball_y_pos + ball_down_speed >= 480 then
+                    if lives = 0 then
+                        game_over <= '1'; -- Game over if no lives left
+                    else
+                        reset_ball <= '1'; -- Ball has fallen below the paddle, reset ball position
+                        lives <= lives - 1; -- Decrease lives by 1
+                    end if;
+                end if;
             end if;
             
            
@@ -72,10 +115,11 @@ begin
 
     end process;
 
-    ball_right_speed <= to_unsigned(3, 11);
-    ball_left_speed <= to_unsigned(3, 11);
-    ball_up_speed <= to_unsigned(3, 11);
-    ball_down_speed <= to_unsigned(3, 11);
+    ball_up_speed <= to_unsigned(2, 11);
+    ball_down_speed <= to_unsigned(2, 11);
+
+    rand_right <= to_unsigned(to_integer(rand(2 downto 0)), 11); -- Randomize speed on paddle hit
+    rand_left <= to_unsigned(to_integer(rand(5 downto 3)), 11);
 
     ball_px <= '1' when (x >= ball_x_pos and x < ball_x_pos + 10 and y >= ball_y_pos and y < ball_y_pos + 10) else '0';
 

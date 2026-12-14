@@ -40,8 +40,8 @@ signal clear_en_bricks : std_logic := '0';
 
 signal sound_paddle : std_logic;
 signal sound_brick : std_logic;
+signal sound_wall : std_logic;
 signal sound_lose_life : std_logic;
-signal sound_game_over : std_logic;
 
 
 begin
@@ -127,7 +127,7 @@ process(clk)
                     sound_brick <= '0';
                 end if;
 
-                
+
                 
                 if brick_px = '1' and ball_px = '1' then
                     ball_hits_brick <= '1';

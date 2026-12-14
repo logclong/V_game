@@ -356,6 +356,7 @@ set_global_assignment -name VHDL_FILE frame_timer.vhd
 set_global_assignment -name VHDL_FILE paddle.vhd
 set_global_assignment -name VHDL_FILE ball.vhd
 set_global_assignment -name VHDL_FILE random_gen.vhd
+set_global_assignment -name VHDL_FILE debouncer.vhd
 set_global_assignment -name QIP_FILE pll_1.qip
 set_global_assignment -name QIP_FILE pll_10.qip
 set_global_assignment -name QIP_FILE adc_config/synthesis/unsaved.qip

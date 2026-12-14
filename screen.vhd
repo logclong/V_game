@@ -40,8 +40,8 @@ signal clear_en_bricks : std_logic := '0';
 
 signal sound_paddle : std_logic;
 signal sound_brick : std_logic;
+signal sound_wall : std_logic;
 signal sound_lose_life : std_logic;
-signal sound_game_over : std_logic;
 
 
 begin
@@ -79,7 +79,9 @@ begin
             y => y(9 downto 0),
             ball_px => ball_px,
             ball_hits_paddle => ball_hits_paddle,
-            ball_hits_brick => ball_hits_brick
+            ball_hits_brick => ball_hits_brick,
+            sound_wall => sound_wall,
+            sound_lose_life => sound_lose_life
         );
 
         sound_inst : entity work.sound
@@ -90,7 +92,7 @@ begin
                 paddle_hit => sound_paddle,
                 brick_hit => sound_brick,
                 dead => sound_lose_life,
-                wall_hit => sound_game_over
+                wall_hit => sound_wall
             );
 process(clk)
     begin
@@ -127,7 +129,7 @@ process(clk)
                     sound_brick <= '0';
                 end if;
 
-                
+
                 
                 if brick_px = '1' and ball_px = '1' then
                     ball_hits_brick <= '1';

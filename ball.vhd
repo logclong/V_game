@@ -13,7 +13,9 @@ entity ball is
         ball_hits_paddle : in std_logic;
         ball_hits_brick : in std_logic;
         ball_px : out std_logic;
-        game_over : out std_logic
+        game_over : out std_logic;
+        sound_wall : out std_logic;
+        sound_lose_life : out std_logic
     );
 end entity ball;
 
@@ -39,6 +41,7 @@ architecture Behavioral of ball is
     signal lives : unsigned(3 downto 0) := "0011"; -- 3 lives
 
     signal rand : std_logic_vector(15 downto 0);
+    signal new_rand : std_logic_vector(15 downto 0);
     signal rand_right : unsigned(10 downto 0);
     signal rand_left : unsigned(10 downto 0);
 
@@ -73,6 +76,7 @@ begin
             else
             
                 if ball_hits_paddle = '1' then
+                    new_rand <= rand; -- Capture the random value when the ball hits the paddle
                     ball_right_speed <= rand_right; -- Randomize speed on paddle hit
                     ball_left_speed <= rand_left; -- Randomize speed on paddle hit
                     fall_straight <= '0';
@@ -84,8 +88,10 @@ begin
                 --ball_horizontal <= y(2 downto 0);
                 if ball_x_pos < 10 then
                     horizontal_dir <= '1'; -- Change direction to right if ball hits left wall
-                elsif ball_x_pos >= 630 then
+                    sound_wall <= '1'; -- Trigger wall hit sound
+                elsif ball_x_pos >= 630 then 
                     horizontal_dir <= '0'; -- Change direction to left if ball hits right wall
+                    sound_wall <= '1'; -- Trigger wall hit sound
                 end if;
                 
                 if fall_straight = '0' then
@@ -108,6 +114,7 @@ begin
                     else
                         reset_ball <= '1'; -- Ball has fallen below the paddle, reset ball position
                         lives <= lives - 1; -- Decrease lives by 1
+
                     end if;
                 end if;
             end if;
@@ -120,8 +127,8 @@ begin
     ball_up_speed <= to_unsigned(2, 11);
     ball_down_speed <= to_unsigned(2, 11);
 
-    rand_right <= to_unsigned(to_integer(unsigned(rand(2 downto 0))), 11); -- Randomize speed on paddle hit
-    rand_left <= to_unsigned(to_integer(unsigned(rand(5 downto 3))), 11);
+    rand_right <= to_unsigned(to_integer(unsigned(new_rand(1 downto 0))), 11); -- Randomize speed on paddle hit
+    rand_left <= to_unsigned(to_integer(unsigned(new_rand(4 downto 3))), 11);
 
     ball_px <= '1' when (x >= ball_x_pos and x < ball_x_pos + 10 and y >= ball_y_pos and y < ball_y_pos + 10) else '0';
 

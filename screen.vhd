@@ -18,6 +18,7 @@ entity screen is
         VGA_R : out std_logic_vector(3 downto 0);
         VGA_G : out std_logic_vector(3 downto 0);
         VGA_B : out std_logic_vector(3 downto 0)
+        gpio : out std_logic;
     );
 
 end entity screen;
@@ -81,6 +82,16 @@ begin
             ball_hits_brick => ball_hits_brick
         );
 
+        sound_inst : entity work.sound
+            port map (
+                clk => clk10,
+                reset => KEY(0),
+                audio_out => Arduino_IO(0),
+                paddle_hit => sound_paddle,
+                brick_hit => sound_brick,
+                dead => sound_lose_life,
+                wall_hit => sound_game_over
+            );
 process(clk)
     begin
         if rising_edge(clk) then

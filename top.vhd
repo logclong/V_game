@@ -124,17 +124,11 @@ architecture Behavioral of top is
 
             );
 
-        sound_inst : entity work.sound
-            port map (
-                clk => clk10,
-                reset => KEY(0),
-                audio_out => speaker(0)
-            );
-
         screen_inst : entity work.screen
             port map (
                 clk => clk,
                 reset => key(0),
+                speaker => Arduino_IO(0),
                 VGA_HS => VGA_HS,
                 VGA_VS => VGA_VS,
                 VGA_R => VGA_R,

@@ -3,7 +3,7 @@
 --dead
 --hits wall
 
---10Mhz clock
+--25.175Mhz clock
 
 
 library ieee;
@@ -28,6 +28,7 @@ architecture Behavioral of sound is
     constant tone2_freq : integer := 25175000/(2*880); -- Clock for tone 2 (A5)
     constant tone3_freq : integer := 25175000/(2*1760); -- Clock for tone 3 (A6)
     constant tone4_freq : integer := 25175000/(2*3520); -- Clock for tone 4 (A7)
+    signal beep_counter : integer := 10000000; -- Counter for generating beep duration  
 
 begin
     process(clk, reset)

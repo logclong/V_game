@@ -38,18 +38,27 @@ architecture Behavioral of brick is
     signal brick_horizontal : unsigned(2 downto 0); --0-6 #7
 
     signal brick_temp, mortar_temp : std_logic;
+    signal x_shifted : unsigned(9 downto 0);
+
+    signal wall_size : std_logic;
 
     begin
-        
-
-
-        brick_vertical <= y(3 downto 0);
-        brick_horizontal <= x(2 downto 0);
+         --single brick generator
+        brick_horizontal <= y(2 downto 0);
     
-        mortar_temp <= '1' when (brick_vertical = "111" or brick_horizontal = "1111") else '0'; --Mortar indicator
+        mortar_temp <= '1' when (brick_vertical = "1111" or brick_horizontal = "111") else '0'; --Mortar indicator
         brick_temp <= '1' when (mortar_temp = '0') else '0'; --Brick indicator
+       
 
-        mortar_px <= mortar_temp;
-        brick_px <= brick_temp;
+        --Staggered brick pattern
+        x_shifted <= x + 8 when (y(3) = '1') else x; --Shift x by 8 for odd rows
+        brick_vertical <= x_shifted(3 downto 0);
 
+        --wall size
+        wall_size <= '1' when (y < 240) else '0'; --Wall size indicator
+
+        --wall ouput
+        brick_px <= brick_temp and wall_size;
+        mortar_px <= mortar_temp and wall_size;
+    
 end Behavioral;

@@ -79,7 +79,9 @@ begin
             y => y(9 downto 0),
             ball_px => ball_px,
             ball_hits_paddle => ball_hits_paddle,
-            ball_hits_brick => ball_hits_brick
+            ball_hits_brick => ball_hits_brick,
+            sound_wall => sound_wall,
+            sound_lose_life => sound_lose_life
         );
 
         sound_inst : entity work.sound
@@ -90,7 +92,7 @@ begin
                 paddle_hit => sound_paddle,
                 brick_hit => sound_brick,
                 dead => sound_lose_life,
-                wall_hit => sound_game_over
+                wall_hit => sound_wall
             );
 process(clk)
     begin

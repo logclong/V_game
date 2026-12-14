@@ -13,7 +13,9 @@ entity ball is
         ball_hits_paddle : in std_logic;
         ball_hits_brick : in std_logic;
         ball_px : out std_logic;
-        game_over : out std_logic
+        game_over : out std_logic;
+        sound_wall : out std_logic;
+        sound_lose_life : out std_logic
     );
 end entity ball;
 
@@ -86,8 +88,10 @@ begin
                 --ball_horizontal <= y(2 downto 0);
                 if ball_x_pos < 10 then
                     horizontal_dir <= '1'; -- Change direction to right if ball hits left wall
-                elsif ball_x_pos >= 630 then
+                    sound_wall <= '1'; -- Trigger wall hit sound
+                elsif ball_x_pos >= 630 then 
                     horizontal_dir <= '0'; -- Change direction to left if ball hits right wall
+                    sound_wall <= '1'; -- Trigger wall hit sound
                 end if;
                 
                 if fall_straight = '0' then
@@ -110,6 +114,7 @@ begin
                     else
                         reset_ball <= '1'; -- Ball has fallen below the paddle, reset ball position
                         lives <= lives - 1; -- Decrease lives by 1
+
                     end if;
                 end if;
             end if;

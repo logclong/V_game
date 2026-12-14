@@ -35,6 +35,12 @@ signal paddle_px : std_logic;
 signal ball_px : std_logic;
 signal ball_hits_paddle : std_logic;
 signal ball_hits_brick : std_logic;
+signal clear_en_bricks : std_logic := '0';
+
+signal sound_paddle : std_logic;
+signal sound_brick : std_logic;
+signal sound_lose_life : std_logic;
+signal sound_game_over : std_logic;
 
 
 begin
@@ -44,7 +50,7 @@ begin
             reset => reset,
             x => x(9 downto 0),
             y => y(9 downto 0),
-            clear_en => '0',
+            clear_en => clear_en_bricks,
             clear_col => (others => '0'),
             clear_row => (others => '0'),
             brick_px => brick_px,
@@ -103,9 +109,20 @@ process(clk)
             if h_count >= 160 and v_count >= 45 then
                 -- visible area (Lab 7 flag case removed): game pixel colours go here
                 if brick_px = '1' and ball_px = '1' then
+                    clear_en_bricks <= '1';
+                    sound_brick <= '1';
+                else
+                    clear_en_bricks <= '0';
+                    sound_brick <= '0';
+                end if;
+
+                
+                
+                if brick_px = '1' and ball_px = '1' then
                     ball_hits_brick <= '1';
                     ball_hits_paddle <= '0';
                 end if;
+
                 if paddle_px = '1' and ball_px = '1' then
                     ball_hits_paddle <= '1';
                     ball_hits_brick <= '0';

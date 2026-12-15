@@ -47,7 +47,7 @@ architecture Behavioral of brick is
 
     --array declaration
     type alive_array is array (29 downto 0) of std_logic_vector(40 downto 0);
-    signal alive : alive_array;
+    signal alive : alive_array := (others => (others => '1')); --All bricks alive
     signal brick_alive : std_logic;
 
     begin

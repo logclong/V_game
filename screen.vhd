@@ -43,6 +43,7 @@ signal sound_paddle : std_logic;
 signal sound_brick : std_logic;
 signal sound_wall : std_logic;
 signal sound_lose_life : std_logic;
+signal sound_game_over: std_logic;
 
 signal new_ball : std_logic;
 
@@ -85,7 +86,8 @@ begin
             ball_hits_brick => ball_hits_brick,
             sound_wall => sound_wall,
             sound_lose_life => sound_lose_life,
-            new_ball => new_ball
+            new_ball => new_ball,
+            game_over => sound_game_over
         );
 
         sound_inst : entity work.sound
@@ -96,7 +98,8 @@ begin
                 paddle_hit => sound_paddle,
                 brick_hit => sound_brick,
                 dead => sound_lose_life,
-                wall_hit => sound_wall
+                wall_hit => sound_wall,
+                game_over => sound_game_over
             );
     debounce_inst : entity work.debouncer
         port map (

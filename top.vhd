@@ -105,7 +105,7 @@ architecture Behavioral of top is
             port map (
                 clk => clk10,
                 reset => KEY(0),
-                start => SW(0),
+                start => '1',
                 done => frame_clk
             );
 

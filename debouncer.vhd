@@ -26,7 +26,7 @@ architecture Behavioral of debouncer is
     type state_type is (IDLE, BUTTON_PRESSED, DEBOUNCE, PUSH, DEBOUNCE_UNPRESS, RESET);
     signal current_state, next_state : state_type := IDLE;
     signal add_button : std_logic := '0';
-    signal debounce_count, next_debounce_count : integer range 0 to 50000 := 100;
+    signal debounce_count, next_debounce_count : integer range 0 to 50000 := 1;
     signal wrreq_int, next_wrreq_int : std_logic := '0';
 
 begin
@@ -36,7 +36,7 @@ begin
             add_button <= button;
             if rst = '0' then
                 current_state <= RESET;
-                debounce_count <= 5;
+                debounce_count <= 1;
                 wrreq_int <= '0';
             else
                 current_state <= next_state;
@@ -71,10 +71,10 @@ begin
                 next_debounce_count <= debounce_count;
                 next_wrreq_int <= '0';
                 if add_button = '1' then
-                    next_debounce_count <= 5;
+                    next_debounce_count <= 1;
                     next_state <= IDLE;
                 elsif(debounce_count = 0) then
-                    next_debounce_count <= 5;
+                    next_debounce_count <= 1;
                     next_state <= PUSH;
                 else
                     next_debounce_count <= debounce_count - 1;
@@ -97,7 +97,7 @@ begin
             when RESET =>
                 next_state <= IDLE;
                 next_wrreq_int <= '0';
-                next_debounce_count <= 5;
+                next_debounce_count <= 1;
         end case;
     end process;
 

@@ -35,16 +35,19 @@ architecture Behavioral of ball is
     signal ball_down_speed : unsigned(10 downto 0);
 
     signal horizontal_dir : std_logic := '1'; -- 1 for right, 0 for left
-    signal vertical_dir : std_logic := '1'; -- 1 for down, 0
+    signal vertical_dir : std_logic := '0'; -- 0 for down
     signal fall_straight : std_logic := '1'; -- 1 for straight down, 0 for diagonal
 
-    signal reset_ball : std_logic := '0';
+    signal reset_ball : std_logic := '1';
     signal lives : unsigned(3 downto 0) := "0100"; -- 5 lives
 
     signal rand : std_logic_vector(15 downto 0);
     signal new_rand : std_logic_vector(15 downto 0);
     signal rand_right : unsigned(10 downto 0);
     signal rand_left : unsigned(10 downto 0);
+
+    signal game_over_reg : std_logic := '0';
+    signal starting_ball : std_logic := '1';
 
 begin
 
@@ -61,18 +64,21 @@ begin
             ball_x_pos <= "00100111011";
             ball_y_pos <= "000011110100";
             horizontal_dir <= '1';
-            vertical_dir <= '1';
+            starting_ball <= '1';
+            vertical_dir <= '0';
             lives <= "0100"; -- Reset lives to 5
-            game_over <= '0';
+            game_over_reg <= '0';
             sound_wall <= '0';
             sound_lose_life <= '0';
+            fall_straight <= '1';
+            reset_ball <= '1'; -- Reset the ball position on reset
          
         elsif rising_edge(frame_clk) then
             if reset_ball = '1' then
                 ball_x_pos <= "00100111011";
                 ball_y_pos <= "000011110100";
                 horizontal_dir <= '1';
-                vertical_dir <= '1';
+                vertical_dir <= '0';
                 fall_straight <= '1';
                 if new_ball = '1' then
                     reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
@@ -101,7 +107,7 @@ begin
                     sound_wall <= '0'; -- No wall hit sound
                 end if;
                 
-                if fall_straight = '0' then
+                if fall_straight = '0' and game_over_reg = '0' then
                     if horizontal_dir = '1' and ball_x_pos + ball_right_speed < 640 then
                         ball_x_pos <= ball_x_pos + ball_right_speed; -- Move left based on accelerometer input
                     elsif horizontal_dir = '0' and ball_x_pos > ball_left_speed then
@@ -115,13 +121,18 @@ begin
                     ball_y_pos <= ball_y_pos - ball_up_speed; -- Move up based on accelerometer input
                 end if;
 
+                if vertical_dir = '1' and ball_y_pos <= ball_up_speed then
+                    vertical_dir <= '0'; -- Change direction to down if ball hits top wall
+                end if;
+
                 if ball_y_pos + ball_down_speed >= 480 then
                     if lives = 0 then
-                        game_over <= '1'; -- Game over if no lives left
+                        game_over_reg <= '1'; -- Game over if no lives left
                     else
                         reset_ball <= '1'; -- Ball has fallen below the paddle, reset ball position
                         lives <= lives - 1; -- Decrease lives by 1
                         sound_lose_life <= '1'; -- Trigger lose life sound
+                        starting_ball <= '0'; -- Set starting_ball to '1' to indicate the ball is being reset
                     end if;
                 end if;
             end if;
@@ -134,10 +145,12 @@ begin
     ball_up_speed <= to_unsigned(2, 11);
     ball_down_speed <= to_unsigned(2, 11);
 
-    rand_right <= to_unsigned(to_integer(unsigned(new_rand(1 downto 0))), 11); -- Randomize speed on paddle hit
-    rand_left <= to_unsigned(to_integer(unsigned(new_rand(4 downto 3))), 11);
+    game_over <= game_over_reg;
 
-    ball_px <= '1' when (x >= ball_x_pos and x < ball_x_pos + 10 and y >= ball_y_pos and y < ball_y_pos + 10) else '0';
+    rand_right <= to_unsigned(to_integer(unsigned(new_rand(0 downto 0))), 11)+1; -- Randomize speed on paddle hit
+    rand_left <= to_unsigned(to_integer(unsigned(new_rand(1 downto 1))), 11)+1;
+
+    ball_px <= '1' when (x >= ball_x_pos and x < ball_x_pos + 10 and y >= ball_y_pos and y < ball_y_pos + 10 and ((reset_ball = '0' and game_over_reg = '0') or starting_ball = '1')) else '0';
 
 end Behavioral;
 

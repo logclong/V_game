@@ -73,13 +73,13 @@ architecture Behavioral of brick is
 
         --alive check
         brick_alive <= alive(alive_row)(alive_col)
-            when wall_size = '1' and alive(alive_row)(alive_col) = '1' else '0'; --Check if brick is alive and within wall size
+            when wall_size = '1' and alive_col <= 40 else '0'; --Check if brick is alive and within wall size
 
         --wall ouput
         brick_px <= brick_temp and wall_size and brick_alive;
         mortar_px <= mortar_temp and wall_size and brick_alive;
 
-        --brick reset FIX THIS SOON
+        --brick reset
         process(clk)
         begin
             if rising_edge(clk) then

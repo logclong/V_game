@@ -36,7 +36,7 @@ begin
             add_button <= button;
             if rst = '0' then
                 current_state <= RESET;
-                debounce_count <= 50000;
+                debounce_count <= 5;
                 wrreq_int <= '0';
             else
                 current_state <= next_state;
@@ -71,10 +71,10 @@ begin
                 next_debounce_count <= debounce_count;
                 next_wrreq_int <= '0';
                 if add_button = '1' then
-                    next_debounce_count <= 50000;
+                    next_debounce_count <= 5;
                     next_state <= IDLE;
                 elsif(debounce_count = 0) then
-                    next_debounce_count <= 50000;
+                    next_debounce_count <= 5;
                     next_state <= PUSH;
                 else
                     next_debounce_count <= debounce_count - 1;
@@ -97,7 +97,7 @@ begin
             when RESET =>
                 next_state <= IDLE;
                 next_wrreq_int <= '0';
-                next_debounce_count <= 50000;
+                next_debounce_count <= 5;
         end case;
     end process;
 

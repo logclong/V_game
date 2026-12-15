@@ -15,7 +15,8 @@ entity ball is
         ball_px : out std_logic;
         game_over : out std_logic;
         sound_wall : out std_logic;
-        sound_lose_life : out std_logic
+        sound_lose_life : out std_logic;
+        new_ball : in std_logic
     );
 end entity ball;
 
@@ -38,7 +39,7 @@ architecture Behavioral of ball is
     signal fall_straight : std_logic := '1'; -- 1 for straight down, 0 for diagonal
 
     signal reset_ball : std_logic := '0';
-    signal lives : unsigned(3 downto 0) := "0011"; -- 3 lives
+    signal lives : unsigned(3 downto 0) := "0100"; -- 5 lives
 
     signal rand : std_logic_vector(15 downto 0);
     signal new_rand : std_logic_vector(15 downto 0);
@@ -58,10 +59,10 @@ begin
 
         if reset = '0' then
             ball_x_pos <= "00100111011";
-            ball_y_pos <= "000011110000";
+            ball_y_pos <= "000011110100";
             horizontal_dir <= '1';
             vertical_dir <= '1';
-            lives <= "0011"; -- Reset lives to 3
+            lives <= "0100"; -- Reset lives to 5
             game_over <= '0';
             sound_wall <= '0';
             sound_lose_life <= '0';
@@ -69,15 +70,17 @@ begin
         elsif rising_edge(frame_clk) then
             if reset_ball = '1' then
                 ball_x_pos <= "00100111011";
-                ball_y_pos <= "000011110000";
+                ball_y_pos <= "000011110100";
                 horizontal_dir <= '1';
                 vertical_dir <= '1';
                 fall_straight <= '1';
-                reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
+                if new_ball = '1' then
+                    reset_ball <= '0'; -- Clear the reset signal after resetting the ball position
+                end if;
                 sound_lose_life <= '0'; -- Clear the lose life sound signal after resetting the ball position
             else
             
-                if ball_hits_paddle = '1' then
+                if ball_hits_paddle = '1' and vertical_dir <= '0' then
                     new_rand <= rand; -- Capture the random value when the ball hits the paddle
                     ball_right_speed <= rand_right; -- Randomize speed on paddle hit
                     ball_left_speed <= rand_left; -- Randomize speed on paddle hit

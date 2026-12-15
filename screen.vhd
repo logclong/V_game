@@ -11,6 +11,7 @@ entity screen is
     port (
         clk : in std_logic;
         reset : in std_logic;
+        new_ball_key : in std_logic;
         accel : in std_logic_vector(15 downto 0);
         frame_clk : in std_logic;
         VGA_HS : out std_logic;
@@ -42,6 +43,8 @@ signal sound_paddle : std_logic;
 signal sound_brick : std_logic;
 signal sound_wall : std_logic;
 signal sound_lose_life : std_logic;
+
+signal new_ball : std_logic;
 
 
 begin
@@ -81,7 +84,8 @@ begin
             ball_hits_paddle => ball_hits_paddle,
             ball_hits_brick => ball_hits_brick,
             sound_wall => sound_wall,
-            sound_lose_life => sound_lose_life
+            sound_lose_life => sound_lose_life,
+            new_ball => new_ball
         );
 
         sound_inst : entity work.sound
@@ -94,7 +98,14 @@ begin
                 dead => sound_lose_life,
                 wall_hit => sound_wall
             );
-process(clk)
+    debounce_inst : entity work.debouncer
+        port map (
+            clk => frame_clk,
+            rst => reset,
+            button => new_ball_key,
+            pressed => new_ball
+        );
+    process(clk)
     begin
         if rising_edge(clk) then
             h_count <= h_count + 1;
@@ -159,10 +170,10 @@ process(clk)
                     red <= "1000";
                     green <= "0101";
                     blue <= "0010";
-                elsif(ball_px = '1') then --yellow
+                elsif(ball_px = '1') then --white
                     red <= "1111";
                     green <= "1111";
-                    blue <= "0000";
+                    blue <= "1111";
                 else --black
                     red <= "0000";
                     green <= "0000";

@@ -31,34 +31,74 @@ architecture Behavioral of sound is
     constant beep_long : integer := 10000000; -- Counter for generating beep duration  
     constant beep_short : integer := 5000000; -- Counter for generating short beep duration
     signal beep_counter : integer := 0; -- Counter for generating beep duration
-
+    signal sound_duration_counter : integer := 0; -- Counter for sound duration
+    signal sound_duration : integer := 0; -- Duration of the sound to be played
+    signal sound_selected : integer range 0 to 4 := 0; -- Signal to select which sound to play
 begin
     process(clk, reset)
     begin
         if reset = '0' then
             audio_signal <= '0';
             beep_counter <= 0;
+            sound_duration_counter <= 0;
+            sound_selected <= 0;
+            
         elsif rising_edge(clk) then
-            -- Generate a simple square wave for audio output
-            audio_signal <= not audio_signal;
-
+            if sound_selected = 0 then
+                audio_signal <= '0'; -- No sound selected, output low
+                beep_counter <= 0;
+                sound_duration_counter <= 0;
+            end if;
             if paddle_hit = '1' then
-                beep_counter <= beep_short;
-                -- Play tone 1 when paddle is hit
-             elsif brick_hit = '1' then
-                beep_counter <= beep_short;
-                 -- Play tone 2 when brick is hit
-             elsif dead = '1' then
-                beep_counter <= beep_long;
-                 -- Play tone 3 when player is dead
+                sound_selected <= 1;
+                sound_duration <= beep_short; -- Set duration for paddle hit sound
+            elsif brick_hit = '1' then
+                sound_selected <= 2;
+                sound_duration <= beep_short; -- Set duration for brick hit sound
+            elsif dead = '1' then
+                sound_selected <= 3;
+                sound_duration <= beep_long; -- Set duration for dead sound
             elsif wall_hit = '1' then
-                beep_counter <= beep_short;
-                -- Play tone 4 when wall is hit
-            else
-                if beep_counter > 0 then
-                    beep_counter <= beep_counter - 1;
+                sound_selected <= 4;
+                sound_duration <= beep_short; -- Set duration for wall hit sound
+            end if;
+
+            if sound_selected /= 0 then
+                if sound_duration_counter < sound_duration then
+                    sound_duration_counter <= sound_duration_counter + 1;
                 else
-                    audio_signal <= '0'; -- Stop sound when no event is detected
+                    sound_selected <= 0; -- Reset sound selection after duration
+                    sound_duration_counter <= 0; -- Reset duration counter
+                end if;
+            end if;
+            
+            if sound_selected = 1 then
+                if beep_counter < tone1_freq then
+                    beep_counter <= beep_counter + 1;
+                else
+                    audio_signal <= not audio_signal;
+                    beep_counter <= 0;
+                end if;
+            elsif sound_selected = 2 then
+                if beep_counter < tone2_freq then
+                    beep_counter <= beep_counter + 1;
+                else
+                    audio_signal <= not audio_signal;
+                    beep_counter <= 0;
+                end if;
+            elsif sound_selected = 3 then
+                if beep_counter < tone3_freq then
+                    beep_counter <= beep_counter + 1;
+                else
+                    audio_signal <= not audio_signal;
+                    beep_counter <= 0;
+                end if;
+            elsif sound_selected = 4 then
+                if beep_counter < tone4_freq then
+                    beep_counter <= beep_counter + 1;
+                else
+                    audio_signal <= not audio_signal;
+                    beep_counter <= 0;
                 end if;
             end if;
         end if;

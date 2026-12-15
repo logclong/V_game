@@ -34,12 +34,12 @@ begin
          
         elsif rising_edge(frame_clk) then
             --paddle_horizontal <= y(2 downto 0);
-            if accel(15) = '1' and paddle_x_pos + paddle_left_speed < 560 then
+            if accel(15) = '1' and paddle_x_pos + paddle_left_speed < 600 then
                 paddle_x_pos <= paddle_x_pos + paddle_left_speed; -- Move left based on accelerometer input
             elsif accel(15) = '0' and paddle_x_pos > paddle_right_speed then
                 paddle_x_pos <= paddle_x_pos - paddle_right_speed; -- Move right based on accelerometer input
-            elsif accel(15) = '1' and paddle_x_pos + paddle_left_speed >= 560 then
-                paddle_x_pos <= to_unsigned(560, 11); -- Limit to right edge
+            elsif accel(15) = '1' and paddle_x_pos + paddle_left_speed >= 600 then
+                paddle_x_pos <= to_unsigned(600, 11); -- Limit to right edge
             elsif accel(15) = '0' and paddle_x_pos <= paddle_right_speed then
                 paddle_x_pos <= (others => '0'); -- Limit to left edge
             end if;
